@@ -1,0 +1,19 @@
+# dependências e build do app
+node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+web/next-env.d.ts
+
+# variáveis de ambiente (chaves do Supabase ficam só na máquina)
+.env*
+!.env.example
+
+# sistema
+.DS_Store
+Thumbs.db
+~$*.pptx
+
+# Supabase CLI local
+supabase/.temp/
+supabase/.branches/

@@ -1,0 +1,207 @@
+// Modelo do banco — Eletro Comercial Montesc
+// Cole em https://dbdiagram.io para ver o diagrama (ERD).
+// Fonte da verdade são as migrações em supabase/migrations/; este
+// arquivo é o desenho delas e precisa acompanhar cada mudança.
+
+Project montesc {
+  database_type: 'PostgreSQL'
+  Note: 'Estoque, vendas de balcão, ordens de serviço e financeiro. Multiempresa via RLS.'
+}
+
+Enum user_role {
+  gestor
+  atendente
+  eletricista
+}
+Enum movement_type {
+  entrada
+  venda
+  estorno_venda
+  servico
+  devolucao_servico
+  perda
+  devolucao_fornecedor
+  ajuste
+}
+Enum payment_method {
+  pix
+  dinheiro
+  debito
+  credito
+}
+Enum sale_status {
+  aberta
+  fechada
+  cancelada
+}
+Enum service_status {
+  aberta
+  fechada
+  cancelada
+}
+Enum transaction_type {
+  receita
+  despesa
+}
+Enum transaction_status {
+  pendente
+  pago
+  cancelado
+}
+Enum business_front {
+  balcao
+  servico
+  geral
+}
+
+Table organizations {
+  id uuid [pk]
+  name text [not null]
+  cnpj text
+  created_at timestamptz
+}
+
+Table profiles {
+  id uuid [pk, note: 'mesmo id do auth.users do Supabase']
+  organization_id uuid [not null, ref: > organizations.id]
+  full_name text [not null]
+  role user_role [not null]
+  active boolean
+}
+
+Table categories {
+  id uuid [pk]
+  organization_id uuid [not null, ref: > organizations.id]
+  name text [not null]
+  indexes { (organization_id, name) [unique] }
+}
+
+Table suppliers {
+  id uuid [pk]
+  organization_id uuid [not null, ref: > organizations.id]
+  name text [not null]
+  cnpj text
+  phone text
+  email text
+}
+
+Table clients {
+  id uuid [pk]
+  organization_id uuid [not null, ref: > organizations.id]
+  name text [not null]
+  phone text
+  address text
+  document text [note: 'CPF/CNPJ opcional (LGPD)']
+  anonymized_at timestamptz [note: 'preenchido por anonimizar_cliente()']
+}
+
+Table products {
+  id uuid [pk]
+  organization_id uuid [not null, ref: > organizations.id]
+  category_id uuid [ref: > categories.id]
+  sku text [not null]
+  name text [not null]
+  unit_of_sale text [note: 'un, m, rolo, cx, pc, kg']
+  unit_of_purchase text
+  conversion_factor numeric [note: 'RN07 — ex.: rolo de 100 m = 100']
+  average_cost numeric [note: 'RN09 — custo médio ponderado, só muda por entrada']
+  sale_price numeric
+  current_stock numeric [note: 'RN01 >= 0 · RN02 só muda por movimentação']
+  min_stock numeric
+  active boolean
+  indexes { (organization_id, sku) [unique] }
+}
+
+Table stock_movements {
+  id bigint [pk, increment]
+  organization_id uuid [not null, ref: > organizations.id]
+  product_id uuid [not null, ref: > products.id]
+  type movement_type [not null]
+  quantity numeric [not null, note: 'com sinal: + entra, - sai (em unidade de venda)']
+  unit_cost numeric
+  unit_price numeric
+  supplier_id uuid [ref: > suppliers.id]
+  sale_id uuid [ref: > sales.id]
+  service_order_id uuid [ref: > service_orders.id]
+  reason text
+  created_by uuid
+  created_at timestamptz
+  Note: 'Razão imutável (RN03). É também o registro do material de cada OS.'
+}
+
+Table sales {
+  id uuid [pk]
+  organization_id uuid [not null, ref: > organizations.id]
+  client_id uuid [ref: > clients.id, note: 'nulo = consumidor final']
+  status sale_status
+  payment_method payment_method
+  total numeric
+  cancel_reason text
+  created_by uuid
+  closed_at timestamptz
+  canceled_at timestamptz
+}
+
+Table sale_items {
+  id uuid [pk]
+  sale_id uuid [not null, ref: > sales.id]
+  organization_id uuid [not null, ref: > organizations.id]
+  product_id uuid [not null, ref: > products.id]
+  quantity numeric [not null]
+  unit_price numeric [note: 'RN08 — congelado na venda']
+  unit_cost numeric [note: 'custo médio no momento, para a margem']
+  subtotal numeric [note: 'coluna gerada']
+}
+
+Table service_orders {
+  id uuid [pk]
+  organization_id uuid [not null, ref: > organizations.id]
+  client_id uuid [not null, ref: > clients.id]
+  assigned_to uuid [ref: > profiles.id, note: 'eletricista responsável']
+  address text [not null]
+  description text [not null]
+  status service_status
+  labor_value numeric
+  material_cost numeric [note: 'calculado ao fechar (RN05)']
+  material_billed numeric [note: 'calculado ao fechar (RN05)']
+  opened_at timestamptz
+  closed_at timestamptz
+}
+
+Table transactions {
+  id uuid [pk]
+  organization_id uuid [not null, ref: > organizations.id]
+  type transaction_type [not null]
+  front business_front [note: 'balcão × serviço (RF20)']
+  category text
+  description text
+  amount numeric [not null]
+  payment_method payment_method
+  due_date date
+  paid_at timestamptz
+  status transaction_status
+  sale_id uuid [unique, ref: - sales.id]
+  service_order_id uuid [unique, ref: - service_orders.id]
+}
+
+Table stock_alerts {
+  id bigint [pk, increment]
+  organization_id uuid [not null, ref: > organizations.id]
+  product_id uuid [not null, ref: > products.id]
+  stock_at_alert numeric
+  min_stock numeric
+  created_at timestamptz
+  resolved_at timestamptz
+}
+
+Table audit_logs {
+  id bigint [pk, increment]
+  organization_id uuid
+  table_name text
+  record_id text
+  action text [note: 'UPDATE ou DELETE']
+  old_data jsonb
+  new_data jsonb
+  user_id uuid
+  created_at timestamptz
+}
