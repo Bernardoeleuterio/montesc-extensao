@@ -7,7 +7,7 @@ export function mensagemErro(error: { message: string; code?: string } | null | 
   if (!error) return "Erro desconhecido.";
   const m = error.message ?? "";
   if (m.includes("row-level security")) return "Sem permissão para esta operação.";
-  if (error.code === "23505" || m.includes("duplicate key")) return "Já existe um registro com esses dados (SKU repetido?).";
+  if (error.code === "23505" || m.includes("duplicate key")) return "Já existe um registro com esses dados (SKU ou código de barras repetido?).";
   if (m.includes("invalid input syntax")) return "Algum valor está em formato inválido.";
   if (m.includes("Failed to fetch") || m.includes("fetch failed")) return "Sem conexão com o servidor.";
   return m;

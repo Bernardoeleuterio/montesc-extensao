@@ -12,6 +12,8 @@ const LINKS: { href: string; rotulo: string; perfis: Perfil[] }[] = [
   { href: "/produtos", rotulo: "Produtos", perfis: ["gestor", "atendente", "eletricista"] },
   { href: "/recebimento", rotulo: "Recebimento", perfis: ["gestor"] },
   { href: "/reposicao", rotulo: "Reposição", perfis: ["gestor", "atendente"] },
+  { href: "/financeiro", rotulo: "Financeiro", perfis: ["gestor"] },
+  { href: "/relatorios", rotulo: "Relatórios", perfis: ["gestor"] },
 ];
 
 function ativo(pathname: string, href: string) {

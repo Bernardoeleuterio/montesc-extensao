@@ -13,6 +13,7 @@ export type ProdutoCaixa = {
   unit_of_sale: string;
   sale_price: number;
   current_stock: number;
+  barcode: string | null;
 };
 
 type Linha = { id: string; qtd: number };
@@ -33,6 +34,11 @@ export function Caixa({ produtos }: { produtos: ProdutoCaixa[] }) {
   const porId = useMemo(() => new Map(produtos.map((p) => [p.id, p])), [produtos]);
 
   const resultados = useMemo(() => {
+    // Leitor de código de barras: "digita" o código inteiro e aperta Enter
+    const codigo = busca.trim();
+    const porCodigo = codigo.length >= 6 ? produtos.find((p) => p.barcode === codigo) : undefined;
+    if (porCodigo) return [porCodigo];
+
     const termos = normalizar(busca).split(/\s+/).filter(Boolean);
     if (termos.length === 0) return [];
     return produtos
@@ -72,7 +78,7 @@ export function Caixa({ produtos }: { produtos: ProdutoCaixa[] }) {
               adicionar(resultados[0].id);
             }
           }}
-          placeholder="Nome ou SKU (Enter adiciona)"
+          placeholder="Nome, SKU ou leitor de código de barras"
           className="campo"
         />
         {resultados.length > 0 && (

@@ -17,3 +17,6 @@ Thumbs.db
 # Supabase CLI local
 supabase/.temp/
 supabase/.branches/
+
+# logins de teste (nunca vão para o GitHub)
+ACESSOS-TESTE.txt

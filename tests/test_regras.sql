@@ -272,7 +272,8 @@ select teste.ok(not exists (select 1 from audit_logs where table_name = 'product
 \echo '== LGPD'
 select teste.como('10000000-0000-0000-0000-000000000002');   -- atendente
 select teste.ok((select count(*) from clients) = 0, 'atendente não lê a tabela de clientes');
-select teste.ok((select count(*) from clients_basic) = 1, 'atendente busca cliente só pelo nome');
+select teste.ok((select count(*) from buscar_clientes('maria')) = 1, 'atendente busca cliente pelo nome');
+select teste.ok((select count(*) from clients_basic) = 0, 'view clients_basic respeita o RLS (atendente não lê)');
 select teste.erro($$ select anonimizar_cliente('00000000-0000-0000-0000-00000000c001') $$,
                   'não pode executar', 'atendente anonimizando');
 
@@ -352,7 +353,7 @@ select teste.erro($$ select registrar_entradas(jsonb_build_array(
 \echo
 \echo '== Etapa 4 · recebimento gera conta a pagar'
 select teste.como('10000000-0000-0000-0000-000000000001');   -- gestor
-select registrar_entradas(
+select receber_nota(
   jsonb_build_array(jsonb_build_object('product_id', (teste.prod('LED-9W')).id, 'qtd_compra', 3, 'custo_unit_compra', 55.00)),
   '00000000-0000-0000-0000-00000000f002', 'NF 9001', (now() at time zone 'America/Sao_Paulo')::date + 30);
 select teste.ok(exists (select 1 from transactions

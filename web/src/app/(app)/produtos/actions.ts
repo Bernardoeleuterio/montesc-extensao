@@ -13,6 +13,7 @@ function lerProduto(form: FormData) {
   const dados = {
     sku: texto(form, "sku").toUpperCase(),
     name: texto(form, "name"),
+    barcode: texto(form, "barcode").replace(/\s/g, "") || null,
     category_id: texto(form, "category_id") || null,
     unit_of_sale: texto(form, "unit_of_sale"),
     unit_of_purchase: texto(form, "unit_of_purchase"),

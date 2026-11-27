@@ -98,6 +98,17 @@ export function FormRecebimento({ produtos, fornecedores }: { produtos: ProdutoE
         </button>
       </div>
 
+      <div className="cartao flex flex-wrap items-end gap-3">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" name="gerar_conta" /> Lançar conta a pagar ao fornecedor
+        </label>
+        <div>
+          <label className="rotulo" htmlFor="vencimento">Vencimento</label>
+          <input id="vencimento" name="vencimento" type="date" className="campo" />
+        </div>
+        <p className="text-xs text-stone-500">Vai para o financeiro como &quot;Compra de mercadoria&quot;, no valor total da nota.</p>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
           Total da nota: <strong className="text-stone-900">{dinheiro(totalNota)}</strong>

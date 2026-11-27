@@ -66,3 +66,55 @@ export const STATUS: Record<string, string> = {
   fechada: "Fechada",
   cancelada: "Cancelada",
 };
+
+export function data(iso: string | null | undefined) {
+  if (!iso) return "—";
+  // datas puras (AAAA-MM-DD) não passam por fuso, senão "voltam" um dia
+  const [a, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}/${a}`;
+}
+
+export function hojeSP() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date());
+}
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+  "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+// "2026-11" → período do mês, rótulo e vizinhos
+export function mes(param: unknown) {
+  const atual = hojeSP().slice(0, 7);
+  const valor = typeof param === "string" && /^\d{4}-\d{2}$/.test(param) ? param : atual;
+  const [a, m] = valor.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const mover = (delta: number) => {
+    const d = new Date(Date.UTC(a, m - 1 + delta, 1));
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+  };
+  return {
+    valor,
+    inicio: `${a}-${pad(m)}-01`,
+    fim: `${a}-${pad(m)}-${pad(ultimo)}`,
+    rotulo: `${MESES[m - 1]} de ${a}`,
+    anterior: mover(-1),
+    proximo: mover(1),
+    ehAtual: valor === atual,
+  };
+}
+
+// Categorias sugeridas. "Compra de mercadoria" e "Impostos" têm tratamento
+// especial no DRE (ver migração financeiro).
+export const CATEGORIAS_DESPESA = [
+  "Compra de mercadoria",
+  "Aluguel",
+  "Energia, água e internet",
+  "Salários e pró-labore",
+  "Impostos",
+  "Combustível e veículo",
+  "Ferramentas e manutenção",
+  "Contador e taxas",
+  "Outras despesas",
+];
+
+export const CATEGORIAS_RECEITA = ["Serviço avulso", "Venda a prazo", "Outras receitas"];

@@ -2,7 +2,7 @@
 
 Projeto de extensão universitária. Controle de estoque, vendas de balcão, ordens de serviço (instalações) e financeiro para uma empresa de material elétrico de Itajaí/SC.
 
-**Etapas prontas:** 1 (requisitos), 2 (banco de dados) e 3 (telas de estoque, vendas e ordens de serviço). **Em andamento:** 4 (financeiro — banco pronto, telas a fazer). As regras de negócio moram no banco, em triggers e funções, e valem para qualquer caminho de escrita — a tela só chama.
+**Etapas prontas:** 1 (requisitos), 2 (banco de dados), 3 (estoque, vendas e ordens de serviço) e 4 (financeiro, relatórios e código de barras). **Próxima:** 5 (implantação na Montesc). As regras de negócio moram no banco, em triggers e funções, e valem para qualquer caminho de escrita — a tela só chama.
 
 ## Estrutura
 
@@ -15,17 +15,24 @@ supabase/
     20261127130000_operacoes_atomicas.sql   venda e recebimento numa transação só
     20261127140000_financeiro.sql           fluxo de caixa, DRE, curva ABC, código de barras
     20261127150000_permissoes_api.sql       fecha as funções para quem não está logado
+    20261127160000_ajustes_advisor.sql      correções apontadas pelo Supabase Advisor
   seed.sql                                  empresa, categorias e 19 produtos de exemplo
 web/                                        app Next.js (telas)
 docs/
   modelo.dbml                               diagrama ER (abrir no dbdiagram.io)
 tests/
   supabase_stub.sql                         imita o auth do Supabase (só para teste local)
-  test_regras.sql                           93 testes das regras e do RLS
+  test_regras.sql                           94 testes das regras e do RLS
   rodar_testes.sh                           recria o banco e roda tudo
 ```
 
-## Subir no Supabase
+## Projeto no Supabase
+
+Já existe um projeto criado e com todas as migrações aplicadas: **montesc-extensao** (região São Paulo, plano gratuito), com o seed e três usuários de teste (gestor, atendente, eletricista). Os logins de teste ficam no arquivo `ACESSOS-TESTE.txt`, que está no `.gitignore` e não vai para o GitHub.
+
+As migrações foram aplicadas pelo painel/MCP, então o histórico remoto tem versões diferentes dos nomes destes arquivos. Antes de usar `supabase db push`, alinhe com `supabase migration repair`.
+
+## Subir num projeto novo do Supabase
 
 Com a [Supabase CLI](https://supabase.com/docs/guides/cli) instalada, na raiz do projeto:
 
@@ -64,6 +71,11 @@ Leituras e cadastros simples são `select`/`insert` normais — o RLS filtra. Op
 | `anonimizar_cliente(cliente)` | Apaga dados pessoais (LGPD), mantém o histórico | gestor |
 | `registrar_venda(itens, pagamento)` | Cria, lança itens e fecha a venda numa transação | gestor, atendente |
 | `registrar_entradas(itens, fornecedor, obs)` | Recebe vários itens de uma nota numa transação | gestor |
+| `receber_nota(itens, fornecedor, obs, vencimento)` | Recebimento + conta a pagar ao fornecedor | gestor |
+| `fluxo_caixa(início, fim)` | Entradas, saídas e vencimentos por dia | gestor |
+| `dre(início, fim)` | Demonstração do Resultado por competência | gestor |
+| `curva_abc(início, fim)` | Produtos por receita, classes A/B/C | gestor |
+| `buscar_clientes(termo)` | Busca de cliente só pelo nome (LGPD) | gestor, atendente |
 
 Exemplo de venda de balcão (é o que a tela faz):
 
@@ -99,6 +111,8 @@ Telas, por perfil:
 | Recebimento de mercadoria | ✅ | — | — |
 | Ordens de serviço | todas | — | só as dele |
 | Reposição | ✅ | ✅ | — |
+| Financeiro (contas, fluxo de caixa, DRE) | ✅ | — | — |
+| Relatórios (curva ABC) | ✅ | — | — |
 
 Publicação na Vercel: importar o repositório, *Root Directory* = `web`, e as duas variáveis do `.env.example`.
 

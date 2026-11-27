@@ -43,6 +43,7 @@ export interface Produto {
   current_stock: number;
   min_stock: number;
   active: boolean;
+  barcode: string | null;
   categories?: { name: string } | null;
 }
 
@@ -104,4 +105,47 @@ export interface ItemReposicao {
   current_stock: number;
   min_stock: number;
   falta: number;
+}
+
+export interface Lancamento {
+  id: string;
+  type: "receita" | "despesa";
+  front: "balcao" | "servico" | "geral";
+  category: string;
+  description: string | null;
+  amount: number;
+  payment_method: FormaPagamento | null;
+  due_date: string;
+  paid_at: string | null;
+  status: "pendente" | "pago" | "cancelado";
+  sale_id: string | null;
+  service_order_id: string | null;
+  suppliers?: { name: string } | null;
+}
+
+export interface DiaFluxo {
+  dia: string;
+  entradas: number;
+  saidas: number;
+  a_receber: number;
+  a_pagar: number;
+}
+
+export interface LinhaDre {
+  ordem: number;
+  tipo: "receita" | "subtotal" | "deducao" | "custo" | "despesa" | "resultado";
+  linha: string;
+  valor: number;
+}
+
+export interface ItemAbc {
+  product_id: string;
+  sku: string;
+  nome: string;
+  unidade: string;
+  quantidade: number;
+  receita: number;
+  participacao: number;
+  acumulado: number;
+  classe: "A" | "B" | "C";
 }

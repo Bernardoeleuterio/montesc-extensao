@@ -20,6 +20,10 @@ export function CamposProduto({ categorias, produto }: { categorias: Categoria[]
         </select>
       </div>
       <div className="sm:col-span-2">
+        <label className="rotulo" htmlFor="barcode">Código de barras</label>
+        <input id="barcode" name="barcode" inputMode="numeric" defaultValue={produto?.barcode ?? ""} className="campo" placeholder="Opcional — clique aqui e passe o leitor no produto" />
+      </div>
+      <div className="sm:col-span-2">
         <label className="rotulo" htmlFor="name">Nome</label>
         <input id="name" name="name" required defaultValue={produto?.name} className="campo" placeholder="Cabo flexível 2,5 mm² azul" />
       </div>

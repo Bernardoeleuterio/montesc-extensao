@@ -11,7 +11,7 @@ export default async function NovaVenda() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("products")
-    .select("id, sku, name, unit_of_sale, sale_price, current_stock")
+    .select("id, sku, name, unit_of_sale, sale_price, current_stock, barcode")
     .eq("active", true)
     .order("name");
 
