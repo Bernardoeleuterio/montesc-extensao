@@ -433,6 +433,29 @@ select teste.erro($$ select * from dre(current_date, current_date) $$, 'permissi
 reset role; set role authenticated;
 
 \echo
+\echo '== Etapa 5 · importação do catálogo'
+select teste.como('10000000-0000-0000-0000-000000000001');   -- gestor
+select teste.ok((importar_produtos(jsonb_build_array(
+  jsonb_build_object('sku', 'cab-pp-3x15', 'nome', 'Cabo PP 3 x 1,5 mm²', 'categoria', 'Fios e cabos',
+                     'unidade_venda', 'm', 'unidade_compra', 'rolo', 'fator', '100', 'preco', '6.90',
+                     'estoque_minimo', '50', 'estoque_inicial', '200', 'custo_unitario', '4.10'),
+  jsonb_build_object('sku', 'PLUG-10A', 'nome', 'Plugue macho 10 A', 'categoria', 'Plugues e adaptadores',
+                     'unidade_venda', 'un', 'preco', '7', 'estoque_inicial', '0', 'codigo_barras', '7890000000017'),
+  jsonb_build_object('sku', 'TOM-10A', 'nome', 'já existe', 'preco', '1')
+)) ->> 'criados')::int = 2, 'dois produtos novos criados');
+select teste.ok((teste.prod('CAB-PP-3X15')).current_stock = 200 and (teste.prod('CAB-PP-3X15')).average_cost = 4.10,
+                'estoque inicial de 200 m a 4,10/m (2 rolos convertidos)');
+select teste.ok((teste.prod('TOM-10A')).name = 'Tomada 2P+T 10 A', 'SKU existente não foi sobrescrito');
+select teste.ok(exists (select 1 from categories where name = 'Plugues e adaptadores'), 'categoria nova criada');
+select teste.erro($$ select importar_produtos(jsonb_build_array(
+                       jsonb_build_object('sku', 'OK-1', 'nome', 'Válido', 'preco', '1'),
+                       jsonb_build_object('sku', 'RUIM-1', 'nome', 'Unidade errada', 'unidade_venda', 'litro', 'preco', '1'))) $$,
+                  'Linha 3 (SKU RUIM-1)', 'linha com unidade inválida aponta a linha');
+select teste.ok(not exists (select 1 from products where sku = 'OK-1'), 'nada da importação com erro foi gravado');
+select teste.como('10000000-0000-0000-0000-000000000002');   -- atendente
+select teste.erro($$ select importar_produtos('[{"sku":"X","nome":"X"}]'::jsonb) $$, 'Só o gestor', 'atendente importando');
+
+\echo
 \echo '== Usuário sem login'
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);

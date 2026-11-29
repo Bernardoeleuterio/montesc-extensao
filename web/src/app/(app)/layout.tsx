@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Nav } from "@/components/nav";
 import { getUsuario } from "@/lib/auth";
 import { PERFIS } from "@/lib/format";
@@ -16,9 +17,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               <span className="font-bold text-stone-900">Montesc</span>
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <span className="hidden text-stone-600 sm:inline">
+              <Link href="/conta" className="hidden text-stone-600 hover:text-marca sm:inline">
                 {usuario.nome} · <span className="text-stone-500">{PERFIS[usuario.perfil]}</span>
-              </span>
+              </Link>
+              <Link href="/conta" className="text-stone-600 hover:text-marca sm:hidden">Minha conta</Link>
               <form action={sair}>
                 <button type="submit" className="text-stone-600 underline-offset-2 hover:text-marca hover:underline">
                   Sair

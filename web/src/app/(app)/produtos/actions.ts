@@ -124,3 +124,28 @@ export async function registrarPerda(id: string, _: Resultado, form: FormData): 
   revalidatePath(`/produtos/${id}`);
   return { ok: `Perda de ${quantidade(qtd)} registrada.` };
 }
+
+export async function importarProdutos(_: Resultado, form: FormData): Promise<Resultado> {
+  await exigirPerfil("gestor");
+  let linhas: unknown;
+  try {
+    linhas = JSON.parse(String(form.get("linhas") ?? "[]"));
+  } catch {
+    return { erro: "Planilha inválida." };
+  }
+  if (!Array.isArray(linhas) || linhas.length === 0) return { erro: "Planilha vazia." };
+  if (linhas.length > 5000) return { erro: "Divida a planilha em partes de até 5.000 produtos." };
+
+  const supabase = await createClient();
+  // Tudo numa transação: se uma linha falhar, nada entra (ver importar_produtos)
+  const { data, error } = await supabase.rpc("importar_produtos", { p_linhas: linhas });
+  if (error) return { erro: mensagemErro(error) };
+
+  const r = data as { criados: number; ignorados: string[] };
+  revalidatePath("/produtos");
+  revalidatePath("/reposicao");
+  const ignorados = r.ignorados?.length
+    ? ` ${r.ignorados.length} SKU(s) já existiam e foram ignorados: ${r.ignorados.slice(0, 10).join(", ")}${r.ignorados.length > 10 ? "…" : ""}.`
+    : "";
+  return { ok: `${r.criados} produto(s) importado(s).${ignorados}` };
+}

@@ -1,0 +1,4 @@
+﻿sku;nome;categoria;unidade_venda;unidade_compra;fator;preco;estoque_minimo;estoque_inicial;custo_unitario;codigo_barras
+CAB-FX-25-AZ;Cabo flexível 2,5 mm² azul;Fios e cabos;m;rolo;100;3,20;100;300;2,10;
+DJ-MONO-16;Disjuntor monopolar 16 A;Proteção;un;un;1;16,00;10;30;9,00;7890000000000
+CX-4X2;Caixa de embutir 4x2;Caixas e quadros;un;cx;50;1,80;50;200;0,80;

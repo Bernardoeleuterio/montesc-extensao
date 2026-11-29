@@ -40,7 +40,12 @@ export default async function Produtos({ searchParams }: PageProps<"/produtos">)
     <>
       <Titulo
         sub="Saldo atualizado a cada venda, entrada e retirada."
-        acoes={usuario.perfil === "gestor" && <Link href="/produtos/novo" className="botao-primario">Novo produto</Link>}
+        acoes={usuario.perfil === "gestor" && (
+          <>
+            <Link href="/produtos/importar" className="botao-secundario">Importar planilha</Link>
+            <Link href="/produtos/novo" className="botao-primario">Novo produto</Link>
+          </>
+        )}
       >
         Produtos
       </Titulo>
