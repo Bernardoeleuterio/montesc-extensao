@@ -10,7 +10,7 @@
 | Curso / instituição | Engenharia de Software — Instituto Infnet |
 | Professor(a) orientador(a) | Marcelo Garcia |
 | Entidade beneficiada | Eletro Comercial Montesc — Itajaí/SC |
-| Carga horária | 240 horas (registro em `controle-de-horas.xlsx`) |
+| Carga horária | 260 horas (registro em `controle-de-horas.xlsx`) |
 | Período | 20/07/2026 a 18/12/2026 |
 | Repositório | https://github.com/Bernardoeleuterio/montesc-extensao |
 
@@ -38,11 +38,11 @@ O trabalho foi dividido em cinco etapas, com o núcleo de banco de dados prioriz
 
 | Etapa | Conteúdo | Horas previstas |
 | :--- | :--- | :---: |
-| 1. Entender a operação | Levantamento de requisitos, regras de negócio, LGPD | 30 |
-| 2. Construir o banco | Modelagem, schema, triggers, RLS, testes | 60 |
-| 3. Estoque e ordens de serviço em uso | Telas de produtos, recebimento, ordens de serviço | 75 |
-| 4. Financeiro e incrementos | Contas, fluxo de caixa, DRE, curva ABC, código de barras | 45 |
-| 5. Implantar e capacitar | Publicação, importação do catálogo, treinamento, acompanhamento | 30 |
+| 1. Entender a operação | Levantamento de requisitos, regras de negócio, LGPD | 34 |
+| 2. Construir o banco | Modelagem, schema, triggers, RLS, testes | 69 |
+| 3. Estoque e ordens de serviço em uso | Telas de produtos, recebimento, ordens de serviço | 86 |
+| 4. Financeiro e incrementos | Contas, fluxo de caixa, DRE, curva ABC, código de barras | 51 |
+| 5. Implantar e capacitar | Publicação, importação do catálogo, treinamento, acompanhamento | 20 |
 
 **Levantamento de requisitos.** Por se tratar de uma empresa familiar, o levantamento foi feito em conversas diretas com o proprietário, meu pai, que relatou as dificuldades do dia a dia. As principais foram: muitas vezes não se sabe quanto material ainda há em estoque, nem quanto foi usado em cada serviço, nem qual foi o preço pago por cada material — informações que até então não estavam disponíveis de forma prática. A partir desse relato foram definidos os requisitos do sistema: um registro único de entradas e saídas de estoque, o vínculo do material retirado a cada ordem de serviço e o registro do custo de cada compra.
 
