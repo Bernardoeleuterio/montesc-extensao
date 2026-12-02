@@ -3,6 +3,7 @@ import { ErroCarga, Titulo } from "@/components/ui";
 import { mensagemErro } from "@/lib/acoes";
 import { exigirPerfil } from "@/lib/auth";
 import { dinheiro, mes } from "@/lib/format";
+import { VENDAS_ATIVAS } from "@/lib/modulos";
 import { createClient } from "@/lib/supabase/server";
 import type { LinhaDre } from "@/lib/types";
 import { AbasFinanceiro, SeletorMes } from "../abas";
@@ -26,9 +27,14 @@ export default async function Dre({ searchParams }: PageProps<"/financeiro/dre">
 
   const supabase = await createClient();
   const { data: dados, error } = await supabase.rpc("dre", { p_inicio: periodo.inicio, p_fim: periodo.fim });
-  const linhas = ((dados ?? []) as LinhaDre[]).sort((a, b) => a.ordem - b.ordem);
+  const LINHAS_BALCAO = ["Vendas de balcão", "Custo do material vendido no balcão"];
+  const todas = ((dados ?? []) as LinhaDre[]).sort((a, b) => a.ordem - b.ordem);
+  // Sem vendas de balcão, as linhas do balcão só aparecem se tiverem valor (histórico antigo).
+  const linhas = VENDAS_ATIVAS
+    ? todas
+    : todas.filter((l) => !LINHAS_BALCAO.includes(l.linha) || Number(l.valor) !== 0);
 
-  const valor = (nome: string) => Number(linhas.find((l) => l.linha === nome)?.valor ?? 0);
+  const valor = (nome: string) => Number(todas.find((l) => l.linha === nome)?.valor ?? 0);
   const receitaLiquida = valor("Receita líquida");
   const balcao = valor("Vendas de balcão");
   const servico = valor("Serviços de instalação");
@@ -38,7 +44,7 @@ export default async function Dre({ searchParams }: PageProps<"/financeiro/dre">
 
   return (
     <>
-      <Titulo sub="Demonstração do Resultado por competência: receita quando a venda ou a OS fecha, não quando o dinheiro entra.">
+      <Titulo sub="Demonstração do Resultado por competência: receita quando a OS fecha, não quando o dinheiro entra.">
         Financeiro
       </Titulo>
       <AbasFinanceiro atual="/financeiro/dre" />
@@ -46,12 +52,14 @@ export default async function Dre({ searchParams }: PageProps<"/financeiro/dre">
 
       {error && <ErroCarga mensagem={mensagemErro(error)} />}
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <div className="cartao">
-          <p className="text-sm text-stone-600">Margem do balcão</p>
-          <p className="mt-1 text-xl font-bold">{dinheiro(balcao - cmvBalcao)}</p>
-          <p className="text-xs text-stone-500">{pct(balcao - cmvBalcao, balcao)} das vendas</p>
-        </div>
+      <div className={`mb-6 grid gap-3 ${VENDAS_ATIVAS ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {VENDAS_ATIVAS && (
+          <div className="cartao">
+            <p className="text-sm text-stone-600">Margem do balcão</p>
+            <p className="mt-1 text-xl font-bold">{dinheiro(balcao - cmvBalcao)}</p>
+            <p className="text-xs text-stone-500">{pct(balcao - cmvBalcao, balcao)} das vendas</p>
+          </div>
+        )}
         <div className="cartao">
           <p className="text-sm text-stone-600">Margem dos serviços</p>
           <p className="mt-1 text-xl font-bold">{dinheiro(servico - cmvServico)}</p>

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Montesc", template: "%s · Montesc" },
-  description: "Estoque, vendas e ordens de serviço — Eletro Comercial Montesc",
+  description: "Estoque e ordens de serviço — Eletro Comercial Montesc",
 };
 
 export const viewport: Viewport = {

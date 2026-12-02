@@ -3,7 +3,7 @@
 --
 --   • código de barras no produto (leitor USB no balcão)
 --   • fornecedor no lançamento financeiro (contas a pagar)
---   • recebimento de mercadoria pode gerar a conta a pagar
+--   • receber_nota() — recebimento que já gera a conta a pagar
 --   • fluxo_caixa()  — entradas e saídas por dia + o que vence
 --   • dre()          — Demonstração do Resultado por competência
 --   • curva_abc()    — o que mais gera receita
@@ -34,11 +34,11 @@ comment on column transactions.category is
 
 -- ---------------------------------------------------------------------
 -- Recebimento + conta a pagar numa transação só.
--- p_vencimento preenchido → lança a despesa com o total da nota.
+-- Reaproveita registrar_entradas (estoque) e, com vencimento, lança a
+-- despesa com o total da nota. Função nova em vez de mudar a antiga:
+-- nada é apagado do banco.
 -- ---------------------------------------------------------------------
-drop function if exists registrar_entradas(jsonb, uuid, text);
-
-create function registrar_entradas(
+create function receber_nota(
   p_itens       jsonb,                -- [{"product_id": "...", "qtd_compra": 2, "custo_unit_compra": 230.00}, ...]
   p_supplier_id uuid default null,
   p_obs         text default null,
@@ -46,32 +46,24 @@ create function registrar_entradas(
 ) returns integer
 language plpgsql set search_path = public as $$
 declare
-  item  jsonb;
-  n     integer := 0;
-  total numeric := 0;
+  n     integer;
+  total numeric;
 begin
-  if p_itens is null or jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) = 0 then
-    raise exception 'Entrada sem itens.';
-  end if;
+  n := registrar_entradas(p_itens, p_supplier_id, p_obs);
 
-  for item in select * from jsonb_array_elements(p_itens) loop
-    perform registrar_entrada(
-      (item ->> 'product_id')::uuid,
-      (item ->> 'qtd_compra')::numeric,
-      (item ->> 'custo_unit_compra')::numeric,
-      p_supplier_id,
-      p_obs);
-    total := total + (item ->> 'qtd_compra')::numeric * (item ->> 'custo_unit_compra')::numeric;
-    n := n + 1;
-  end loop;
+  if p_vencimento is not null then
+    select coalesce(sum((i ->> 'qtd_compra')::numeric * (i ->> 'custo_unit_compra')::numeric), 0)
+      into total
+      from jsonb_array_elements(p_itens) i;
 
-  if p_vencimento is not null and total > 0 then
-    insert into transactions
-      (organization_id, type, front, category, description, amount, due_date, supplier_id)
-    values
-      (current_org_id(), 'despesa', 'geral', 'Compra de mercadoria',
-       coalesce('Compra · ' || nullif(trim(p_obs), ''), 'Compra de mercadoria'),
-       round(total, 2), p_vencimento, p_supplier_id);
+    if total > 0 then
+      insert into transactions
+        (organization_id, type, front, category, description, amount, due_date, supplier_id)
+      values
+        (current_org_id(), 'despesa', 'geral', 'Compra de mercadoria',
+         coalesce('Compra · ' || nullif(trim(p_obs), ''), 'Compra de mercadoria'),
+         round(total, 2), p_vencimento, p_supplier_id);
+    end if;
   end if;
 
   return n;

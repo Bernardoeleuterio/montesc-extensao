@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Titulo } from "@/components/ui";
 import { getUsuario } from "@/lib/auth";
+import { VENDAS_ATIVAS } from "@/lib/modulos";
 import { dinheiro, inicioDeHoje, quantidade } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { ItemReposicao } from "@/lib/types";
@@ -12,7 +13,9 @@ export default async function Inicio() {
 
   const supabase = await createClient();
   const [vendasHoje, reposicao, osAbertas] = await Promise.all([
-    supabase.from("sales").select("total").eq("status", "fechada").gte("closed_at", inicioDeHoje()),
+    VENDAS_ATIVAS
+      ? supabase.from("sales").select("total").eq("status", "fechada").gte("closed_at", inicioDeHoje())
+      : Promise.resolve({ data: [] as { total: number }[] }),
     supabase.from("v_reposicao").select("*").order("falta", { ascending: false }),
     usuario.perfil === "gestor"
       ? supabase.from("service_orders").select("id", { count: "exact", head: true }).eq("status", "aberta")
@@ -28,11 +31,13 @@ export default async function Inicio() {
       <Titulo sub={`Olá, ${usuario.nome.split(" ")[0]}.`}>Início</Titulo>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <div className="cartao">
-          <p className="text-sm text-stone-600">Vendido hoje no balcão</p>
-          <p className="mt-1 text-2xl font-bold">{dinheiro(totalHoje)}</p>
-          <p className="text-xs text-stone-500">{vendas.length} venda(s)</p>
-        </div>
+        {VENDAS_ATIVAS && (
+          <div className="cartao">
+            <p className="text-sm text-stone-600">Vendido hoje no balcão</p>
+            <p className="mt-1 text-2xl font-bold">{dinheiro(totalHoje)}</p>
+            <p className="text-xs text-stone-500">{vendas.length} venda(s)</p>
+          </div>
+        )}
         <div className="cartao">
           <p className="text-sm text-stone-600">Produtos para repor</p>
           <p className={`mt-1 text-2xl font-bold ${repor.length ? "text-amber-700" : ""}`}>{repor.length}</p>
@@ -48,12 +53,15 @@ export default async function Inicio() {
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">
-        <Link href="/vendas/nova" className="botao-primario">Nova venda</Link>
+        {VENDAS_ATIVAS && <Link href="/vendas/nova" className="botao-primario">Nova venda</Link>}
         {usuario.perfil === "gestor" && (
           <>
+            <Link href="/os/nova" className={VENDAS_ATIVAS ? "botao-secundario" : "botao-primario"}>Nova ordem de serviço</Link>
             <Link href="/recebimento" className="botao-secundario">Receber mercadoria</Link>
-            <Link href="/os/nova" className="botao-secundario">Nova ordem de serviço</Link>
           </>
+        )}
+        {!VENDAS_ATIVAS && usuario.perfil !== "gestor" && (
+          <Link href="/produtos" className="botao-primario">Consultar produtos</Link>
         )}
       </div>
 

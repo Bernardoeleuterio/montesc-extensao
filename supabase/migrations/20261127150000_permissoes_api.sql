@@ -20,7 +20,8 @@ grant execute on function
   is_gestor(),
   -- estoque
   registrar_entrada(uuid, numeric, numeric, uuid, text),
-  registrar_entradas(jsonb, uuid, text, date),
+  registrar_entradas(jsonb, uuid, text),
+  receber_nota(jsonb, uuid, text, date),
   ajustar_inventario(uuid, numeric, text),
   -- vendas
   registrar_venda(jsonb, payment_method, uuid),

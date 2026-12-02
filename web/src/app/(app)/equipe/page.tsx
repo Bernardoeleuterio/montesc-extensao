@@ -94,7 +94,7 @@ export default async function Equipe() {
           <div>
             <label className="rotulo" htmlFor="perfil">Perfil</label>
             <select id="perfil" name="perfil" defaultValue="atendente" className="campo">
-              <option value="atendente">Atendente — balcão</option>
+              <option value="atendente">Atendente — loja</option>
               <option value="eletricista">Eletricista — ordens de serviço</option>
               <option value="gestor">Gestor — acesso total</option>
             </select>

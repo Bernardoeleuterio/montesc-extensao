@@ -157,7 +157,7 @@ export default async function ProdutoDetalhe({ params }: PageProps<"/produtos/[i
           <h2 className="font-semibold">Editar cadastro</h2>
           <CamposProduto categorias={(categorias ?? []) as Categoria[]} produto={p} />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="active" defaultChecked={p.active} /> Produto ativo (desmarque para tirar das vendas)
+            <input type="checkbox" name="active" defaultChecked={p.active} /> Produto ativo (desmarque para tirar das listas)
           </label>
           <BotaoEnviar>Salvar alterações</BotaoEnviar>
         </FormAcao>

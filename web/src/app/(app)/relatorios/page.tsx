@@ -32,11 +32,11 @@ export default async function Relatorios({ searchParams }: PageProps<"/relatorio
 
   return (
     <>
-      <Titulo sub="Curva ABC: os produtos que mais trazem receita, contando balcão e material de ordens de serviço.">Relatórios</Titulo>
+      <Titulo sub="Curva ABC: os produtos que mais trazem receita no material aplicado nas ordens de serviço.">Relatórios</Titulo>
       <SeletorMes base="/relatorios" {...periodo} />
 
       {error && <ErroCarga mensagem={mensagemErro(error)} />}
-      {!error && itens.length === 0 && <Vazio>Sem vendas neste mês.</Vazio>}
+      {!error && itens.length === 0 && <Vazio>Nenhum material saiu neste mês.</Vazio>}
 
       {itens.length > 0 && (
         <>

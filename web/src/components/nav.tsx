@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { VENDAS_ATIVAS } from "@/lib/modulos";
 import type { Perfil } from "@/lib/types";
 
-const LINKS: { href: string; rotulo: string; perfis: Perfil[] }[] = [
+const TODOS: { href: string; rotulo: string; perfis: Perfil[] }[] = [
   { href: "/", rotulo: "Início", perfis: ["gestor", "atendente"] },
   { href: "/vendas/nova", rotulo: "Nova venda", perfis: ["gestor", "atendente"] },
   { href: "/vendas", rotulo: "Vendas", perfis: ["gestor", "atendente"] },
@@ -16,6 +17,8 @@ const LINKS: { href: string; rotulo: string; perfis: Perfil[] }[] = [
   { href: "/relatorios", rotulo: "Relatórios", perfis: ["gestor"] },
   { href: "/equipe", rotulo: "Equipe", perfis: ["gestor"] },
 ];
+
+const LINKS = TODOS.filter((l) => VENDAS_ATIVAS || !l.href.startsWith("/vendas"));
 
 function ativo(pathname: string, href: string) {
   if (href === "/") return pathname === "/";

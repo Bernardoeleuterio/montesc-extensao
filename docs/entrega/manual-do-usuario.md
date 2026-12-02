@@ -1,13 +1,13 @@
 # Manual do usuário — Sistema Montesc
 
-Sistema de estoque, vendas, ordens de serviço e financeiro da Eletro Comercial Montesc.
+Sistema de estoque, ordens de serviço e financeiro da Eletro Comercial Montesc.
 Funciona no navegador do computador e do celular — não precisa instalar nada.
 
 Cada pessoa vê só o que o seu perfil permite:
 
 | Perfil | Para quem | O que usa |
 | :--- | :--- | :--- |
-| **Atendente** | Quem atende no balcão | Vendas, consulta de produtos, lista de reposição |
+| **Atendente** | Quem fica na loja/escritório | Consulta de produtos e lista de reposição |
 | **Eletricista** | Quem faz as instalações | As próprias ordens de serviço, consulta de produtos |
 | **Gestor** | O dono / quem administra | Tudo, inclusive cadastros, financeiro e equipe |
 
@@ -37,23 +37,9 @@ Clique no produto para ver o histórico de tudo que entrou e saiu.
 
 ## 2. Atendente
 
-### Fazer uma venda
-1. **Nova venda**
-2. No campo de busca, digite parte do nome (`cabo 2,5`, `disjuntor 16`) ou o SKU. Com **leitor de código de barras**, é só passar o produto.
-3. **Enter** adiciona o primeiro resultado. Ou clique no produto da lista.
-4. Ajuste a **quantidade** no carrinho. Cabo e fio aceitam fração (`12,5` metros).
-5. Escolha o **pagamento**: Pix, Dinheiro, Débito ou Crédito.
-6. **Finalizar venda.**
+O atendente consulta o estoque (veja **Consultar um produto**, acima) e acompanha o que precisa ser comprado.
 
-O estoque baixa na hora e a venda entra no caixa do dia.
-
-> Se aparecer **"Estoque insuficiente de…"**, o sistema tem menos do que você tentou vender. Nada foi gravado: corrija a quantidade e finalize de novo. Se o produto está na prateleira mas o sistema diz que não tem, avise o gestor — o estoque precisa de ajuste.
-
-### Errei a venda
-Venda finalizada não se edita. Avise o gestor: ele cancela, e os itens voltam ao estoque.
-
-### Ver as vendas
-**Vendas** mostra as últimas vendas. Clique numa para ver os itens.
+> Se o produto está na prateleira mas o sistema diz que não tem (ou o contrário), avise o gestor — o estoque precisa de ajuste.
 
 ### Lista de reposição
 **Reposição** mostra o que está acabando e quanto falta para o mínimo. Use para avisar o gestor do que comprar.
@@ -94,7 +80,7 @@ O gestor usa tudo que os outros perfis usam, mais o que vem abaixo.
 ### Produtos
 - **Novo produto:** SKU, nome, categoria, como vende (metro, unidade…), como compra (rolo, caixa…) e o **fator** (rolo de 100 m = 100), preço, estoque mínimo e código de barras.
 - O produto nasce com **saldo zero**. Estoque entra por recebimento ou ajuste.
-- Para tirar um produto das vendas, desmarque **Produto ativo**. Não se apaga produto: o histórico depende dele.
+- Para tirar um produto das listas, desmarque **Produto ativo**. Não se apaga produto: o histórico depende dele.
 - **Importar planilha:** para cadastrar muitos de uma vez (usado na implantação). Baixe o modelo, preencha e importe. Se uma linha tiver erro, nada é gravado e a mensagem diz qual linha corrigir.
 
 ### Entrada, ajuste e perda (na página do produto)
@@ -115,18 +101,15 @@ O custo médio de cada produto é recalculado sozinho.
 **Ordens de serviço → Nova OS:** cliente (já cadastrado ou novo), endereço da obra, o que será feito e o eletricista responsável.
 Você vê todas as OS e pode cancelar uma aberta — desde que todo o material já tenha voltado.
 
-### Cancelar venda
-**Vendas** → abra a venda → **Cancelar venda** → motivo. Os itens voltam ao estoque e a receita é estornada. Fica registrado.
-
 ### Financeiro
-- **Contas:** o que há a pagar e a receber. Vendas do balcão entram pagas; serviços entram "a receber". Use **Pagar / Recebido** para dar baixa. **+ Novo lançamento** para despesas como aluguel, energia, salários e impostos.
+- **Contas:** o que há a pagar e a receber. Cada OS fechada entra sozinha como "a receber". Use **Pagar / Recebido** para dar baixa. **+ Novo lançamento** para despesas como aluguel, energia, salários e impostos.
 - **Fluxo de caixa:** quanto entrou e saiu em cada dia do mês, e o que vai vencer.
-- **DRE:** o resultado do mês — receita, custo do material, despesas e lucro. Mostra separado quanto o **balcão** e os **serviços** deixam de margem.
+- **DRE:** o resultado do mês — receita, custo do material, despesas e lucro. Mostra quanto os **serviços** deixam de margem.
 
 > Duas regras do DRE: **compra de mercadoria** não é despesa (vira estoque e só vira custo quando o material sai); **impostos** são descontados da receita.
 
 ### Relatórios
-**Curva ABC:** os produtos que mais trazem receita no mês. Classe **A** nunca pode faltar; **B** acompanhar; **C** comprar sob demanda.
+**Curva ABC:** os produtos que mais trazem receita no mês, pelo material aplicado nas OS. Classe **A** nunca pode faltar; **B** acompanhar; **C** comprar sob demanda.
 
 ### Equipe
 - **Adicionar pessoa:** nome, e-mail (é o login), perfil e uma senha provisória. Passe a senha para a pessoa e peça para trocar no primeiro acesso.
@@ -151,4 +134,4 @@ Você vê todas as OS e pode cancelar uma aberta — desde que todo o material j
 ## 6. Privacidade dos clientes (LGPD)
 
 O sistema guarda só nome, telefone e endereço da obra. Atendentes não veem os dados dos clientes; eletricistas veem só os clientes das próprias OS.
-Se um cliente pedir para apagar os dados dele, o gestor solicita a anonimização: nome, telefone e endereço são apagados e as vendas continuam no histórico sem identificar a pessoa.
+Se um cliente pedir para apagar os dados dele, o gestor solicita a anonimização: nome, telefone e endereço são apagados e as ordens de serviço continuam no histórico sem identificar a pessoa.

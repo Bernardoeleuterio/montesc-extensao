@@ -1,8 +1,10 @@
 # Sistema de estoque e financeiro — Eletro Comercial Montesc
 
-Projeto de extensão universitária. Controle de estoque, vendas de balcão, ordens de serviço (instalações) e financeiro para uma empresa de material elétrico de Itajaí/SC.
+Projeto de extensão universitária. Controle de estoque, ordens de serviço (instalações) e financeiro para uma empresa de instalação elétrica de Itajaí/SC.
 
-**Etapas prontas:** 1 (requisitos), 2 (banco de dados), 3 (estoque, vendas e ordens de serviço) e 4 (financeiro, relatórios e código de barras). **Próxima:** 5 (implantação na Montesc). As regras de negócio moram no banco, em triggers e funções, e valem para qualquer caminho de escrita — a tela só chama.
+> **Vendas de balcão desligadas.** A Montesc não vende mais no balcão, então as telas de venda estão escondidas (`web/src/lib/modulos.ts`, `VENDAS_ATIVAS = false`). O banco, as regras e os testes de venda continuam; para religar, basta trocar para `true`.
+
+**Etapas prontas:** 1 (requisitos), 2 (banco de dados), 3 (estoque, vendas e ordens de serviço) e 4 (financeiro, relatórios e código de barras). **Em andamento:** 5 (implantação na Montesc — roteiro em `docs/IMPLANTACAO.md`). As regras de negócio moram no banco, em triggers e funções, e valem para qualquer caminho de escrita — a tela só chama.
 
 ## Estrutura
 
@@ -16,13 +18,16 @@ supabase/
     20261127140000_financeiro.sql           fluxo de caixa, DRE, curva ABC, código de barras
     20261127150000_permissoes_api.sql       fecha as funções para quem não está logado
     20261127160000_ajustes_advisor.sql      correções apontadas pelo Supabase Advisor
+    20261129120000_importacao.sql           importação do catálogo por planilha
   seed.sql                                  empresa, categorias e 19 produtos de exemplo
 web/                                        app Next.js (telas)
 docs/
   modelo.dbml                               diagrama ER (abrir no dbdiagram.io)
+  IMPLANTACAO.md                            roteiro da implantação (Vercel, Supabase, troca dos dados de teste)
+  entrega/                                  manual do usuário, treinamento, declaração, relatório, controle de horas
 tests/
   supabase_stub.sql                         imita o auth do Supabase (só para teste local)
-  test_regras.sql                           94 testes das regras e do RLS
+  test_regras.sql                           101 testes das regras e do RLS
   rodar_testes.sh                           recria o banco e roda tudo
 ```
 
@@ -94,7 +99,7 @@ Next.js 16 + TypeScript + Tailwind, autenticação pelo Supabase Auth.
 
 ```bash
 cd web
-cp .env.example .env.local     # preencher URL e chave publicável do projeto Supabase
+cp .env.example .env.local     # preencher URL e chave publicável (e a secret key, para a tela Equipe)
 npm install
 npm run dev                    # http://localhost:3000
 ```
@@ -111,6 +116,9 @@ Telas, por perfil:
 | Recebimento de mercadoria | ✅ | — | — |
 | Ordens de serviço | todas | — | só as dele |
 | Reposição | ✅ | ✅ | — |
+| Equipe (criar acesso, desativar, trocar senha) | ✅ | — | — |
+| Importar produtos por planilha | ✅ | — | — |
+| Minha conta (trocar a própria senha) | ✅ | ✅ | ✅ |
 | Financeiro (contas, fluxo de caixa, DRE) | ✅ | — | — |
 | Relatórios (curva ABC) | ✅ | — | — |
 

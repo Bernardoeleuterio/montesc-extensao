@@ -53,7 +53,7 @@ export default async function Contas({ searchParams }: PageProps<"/financeiro">)
 
   return (
     <>
-      <Titulo sub="Contas a pagar e a receber. Vendas de balcão e ordens de serviço entram aqui sozinhas.">Financeiro</Titulo>
+      <Titulo sub="Contas a pagar e a receber. As ordens de serviço fechadas entram aqui sozinhas.">Financeiro</Titulo>
       <AbasFinanceiro atual="/financeiro" />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">

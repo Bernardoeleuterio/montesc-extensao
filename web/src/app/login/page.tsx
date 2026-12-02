@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             M
           </div>
           <h1 className="text-xl font-bold text-stone-900">Eletro Comercial Montesc</h1>
-          <p className="text-sm text-stone-600">Estoque, vendas e ordens de serviço</p>
+          <p className="text-sm text-stone-600">Estoque e ordens de serviço</p>
         </div>
 
         {!supabaseConfigurado() && (

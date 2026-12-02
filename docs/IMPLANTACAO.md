@@ -17,7 +17,7 @@ npm run dev
 
 Abrir http://localhost:3000 e entrar com cada login do `ACESSOS-TESTE.txt`. Roteiro mínimo:
 
-- [ ] **Atendente:** fazer uma venda com 2 itens, conferir o estoque baixar
+- [ ] **Atendente:** consultar um produto e a lista de reposição
 - [ ] **Gestor:** receber uma nota com conta a pagar; ver em Financeiro → Contas
 - [ ] **Gestor:** abrir uma OS para o eletricista de teste
 - [ ] **Eletricista:** retirar material, devolver uma sobra, fechar a OS
