@@ -28,27 +28,59 @@ export async function adicionarPessoa(_: Resultado, form: FormData): Promise<Res
   if (!PERFIS.includes(perfil)) return { erro: "Escolha o perfil." };
   if (senha.length < 8) return { erro: "A senha provisória precisa ter pelo menos 8 caracteres." };
 
-  const admin = createAdminClient();
-  const { data: criado, error } = await admin.auth.admin.createUser({ email, password: senha, email_confirm: true });
-  if (error || !criado.user) {
-    return { erro: error?.message.includes("already been registered") ? "Esse e-mail já tem login." : mensagemErro(error) };
-  }
+  try {
+    const admin = createAdminClient();
+    let userId: string;
+    let novo = true;
 
-  // O perfil é gravado com o cliente do gestor: o RLS garante a empresa certa
-  const supabase = await createClient();
-  const { error: erroPerfil } = await supabase.from("profiles").insert({
-    id: criado.user.id,
-    organization_id: gestor.organizationId,
-    full_name: nome,
-    role: perfil,
-  });
-  if (erroPerfil) {
-    await admin.auth.admin.deleteUser(criado.user.id); // não deixa login sem perfil
-    return { erro: mensagemErro(erroPerfil) };
+    const { data: criado, error } = await admin.auth.admin.createUser({ email, password: senha, email_confirm: true });
+    if (error?.code === "email_exists" || error?.message.includes("already been registered")) {
+      // O login já existe (ex.: criado direto no painel do Supabase). Se ainda
+      // não tem perfil em nenhuma empresa, aproveita esse login em vez de travar.
+      const existente = await buscarPorEmail(email);
+      if (!existente) return { erro: "Esse e-mail já tem login." };
+      const { data: perfil } = await admin.from("profiles").select("id").eq("id", existente).maybeSingle();
+      if (perfil) return { erro: "Esse e-mail já tem login." };
+      const { error: erroSenha } = await admin.auth.admin.updateUserById(existente, { password: senha, email_confirm: true });
+      if (erroSenha) return { erro: mensagemErro(erroSenha) };
+      userId = existente;
+      novo = false;
+    } else if (error || !criado.user) {
+      return { erro: mensagemErro(error) };
+    } else {
+      userId = criado.user.id;
+    }
+
+    // O perfil é gravado com o cliente do gestor: o RLS garante a empresa certa
+    const supabase = await createClient();
+    const { error: erroPerfil } = await supabase.from("profiles").insert({
+      id: userId,
+      organization_id: gestor.organizationId,
+      full_name: nome,
+      role: perfil,
+    });
+    if (erroPerfil) {
+      if (novo) await admin.auth.admin.deleteUser(userId); // não deixa login sem perfil
+      return { erro: mensagemErro(erroPerfil) };
+    }
+  } catch (e) {
+    return { erro: e instanceof Error ? mensagemErro(e) : "Não foi possível criar o acesso. Tente de novo." };
   }
 
   revalidatePath("/equipe");
   return { ok: `${nome} pode entrar com ${email} e a senha provisória. Peça para trocar no primeiro acesso.` };
+}
+
+async function buscarPorEmail(email: string): Promise<string | null> {
+  const admin = createAdminClient();
+  for (let page = 1; page <= 10; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error || !data) return null;
+    const achou = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (achou) return achou.id;
+    if (data.users.length < 200) return null;
+  }
+  return null;
 }
 
 export async function alternarAtivo(id: string, _: Resultado, form: FormData): Promise<Resultado> {
